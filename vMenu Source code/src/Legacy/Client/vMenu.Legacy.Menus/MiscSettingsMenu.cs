@@ -16,7 +16,7 @@ public sealed class MiscSettingsMenu : MenuDefinition
     {
         menu.Entries.Add(new ListEntry(
             Loc.MiscSettings.Language,
-            [.. Localizer.Current.AvailableLanguages.Select(NativeLanguageName)])
+            [.. PickerLanguages().Select(NativeLanguageName)])
         {
             ReadSelectedIndex = CurrentIndex,
             OnSelected = Apply,
@@ -53,9 +53,18 @@ public sealed class MiscSettingsMenu : MenuDefinition
     private static MenuText NativeLanguageName(LanguageId language) =>
         MenuText.Literal(LanguageCatalog.TryGet(language, out var table) ? table.NativeName : language.Code);
 
+    // Chinese fork: hide built-in English from the picker when another language (zh) is loaded.
+    private static IReadOnlyList<LanguageId> PickerLanguages()
+    {
+        var all = Localizer.Current.AvailableLanguages;
+        var localized = all.Where(language => language != LanguageId.English).ToList();
+
+        return localized.Count > 0 ? localized : all;
+    }
+
     private static int CurrentIndex()
     {
-        var languages = Localizer.Current.AvailableLanguages;
+        var languages = PickerLanguages();
 
         for (var index = 0; index < languages.Count; index++)
         {
@@ -70,7 +79,7 @@ public sealed class MiscSettingsMenu : MenuDefinition
 
     private static void Apply(ListSelected selected)
     {
-        var languages = Localizer.Current.AvailableLanguages;
+        var languages = PickerLanguages();
 
         if ((uint)selected.SelectedIndex >= (uint)languages.Count)
         {

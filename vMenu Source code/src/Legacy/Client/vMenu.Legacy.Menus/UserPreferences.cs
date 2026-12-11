@@ -101,8 +101,14 @@ public static class UserPreferences
     {
         var stored = UserDefaults.Language.Value;
 
+        // Empty preference: this Chinese fork defaults to Simplified Chinese, not compiled English.
         if (string.IsNullOrWhiteSpace(stored))
         {
+            if (Localizer.TrySetLanguage(LanguageId.FromCode("zh")))
+            {
+                UserDefaults.Language.Value = "zh";
+            }
+
             return;
         }
 
