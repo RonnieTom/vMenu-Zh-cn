@@ -101,8 +101,10 @@ public static class UserPreferences
     {
         var stored = UserDefaults.Language.Value;
 
-        // Empty preference: this Chinese fork defaults to Simplified Chinese, not compiled English.
-        if (string.IsNullOrWhiteSpace(stored))
+        // Chinese fork: empty or previously saved English always become Simplified Chinese.
+        // English stays compiled as fallback, but must not win over zh for returning players.
+        if (string.IsNullOrWhiteSpace(stored)
+            || stored.Equals("en", StringComparison.OrdinalIgnoreCase))
         {
             if (Localizer.TrySetLanguage(LanguageId.FromCode("zh")))
             {
