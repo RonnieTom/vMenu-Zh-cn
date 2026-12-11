@@ -79,43 +79,20 @@ public sealed class WeaponOptionsMenu : MenuDefinition
             menu.Entries.Add(new SeparatorEntry(Loc.WeaponOptions.GroupCategories));
         }
 
-        // Echo911: ox catalog nests as 原版武器/添加式武器 → ammo|投掷|近战 → weapons.
-        var grouped = _categories
-            .GroupBy(category => string.IsNullOrWhiteSpace(category.Group) ? string.Empty : category.Group)
-            .ToList();
-
-        foreach (var group in grouped)
+        foreach (var category in _categories)
         {
-            if (group.Key.Length == 0)
-            {
-                foreach (var category in group)
-                {
-                    AddCategoryEntry(menu, category);
-                }
-
-                continue;
-            }
-
-            var groupName = group.Key;
-            var children = group.ToArray();
+            var current = category;
 
             menu.Entries.Add(new SubmenuEntry
             {
-                Text = MenuText.Literal(groupName),
+                Text = MenuText.Literal(current.Name),
                 Description = MenuText.Key(
                     Loc.WeaponOptions.CategoryDescription,
-                    ("category", MenuText.Literal(groupName))),
-                MenuTitle = MenuText.Literal(groupName),
+                    ("category", MenuText.Literal(current.Name))),
+                MenuTitle = MenuText.Literal(current.Name),
                 MenuSubtitle = MenuText.Key(Loc.WeaponOptions.CategorySubtitle),
-                Gate = MenuGate.When(() => children.Any(child =>
-                    ClientWeaponPermissions.CanUseCategory(child.PermissionKey))),
-                Build = groupMenu =>
-                {
-                    foreach (var category in children)
-                    {
-                        AddCategoryEntry(groupMenu, category);
-                    }
-                },
+                Gate = MenuGate.When(() => ClientWeaponPermissions.CanUseCategory(current.Name)),
+                Build = categoryMenu => BuildCategoryMenu(categoryMenu, current),
             });
         }
 
@@ -123,23 +100,6 @@ public sealed class WeaponOptionsMenu : MenuDefinition
         {
             menu.Entries.Add(new ButtonEntry(Loc.WeaponOptions.Empty));
         }
-    }
-
-    private void AddCategoryEntry(MenuBuilder menu, WeaponCategory category)
-    {
-        var current = category;
-
-        menu.Entries.Add(new SubmenuEntry
-        {
-            Text = MenuText.Literal(current.Name),
-            Description = MenuText.Key(
-                Loc.WeaponOptions.CategoryDescription,
-                ("category", MenuText.Literal(current.Name))),
-            MenuTitle = MenuText.Literal(current.Name),
-            MenuSubtitle = MenuText.Key(Loc.WeaponOptions.CategorySubtitle),
-            Gate = MenuGate.When(() => ClientWeaponPermissions.CanUseCategory(current.PermissionKey)),
-            Build = categoryMenu => BuildCategoryMenu(categoryMenu, current),
-        });
     }
 
     private void BuildTopLevel(MenuBuilder menu)
@@ -202,7 +162,7 @@ public sealed class WeaponOptionsMenu : MenuDefinition
 
     private void BuildCategoryMenu(MenuBuilder categoryMenu, WeaponCategory category)
     {
-        var categoryKey = category.PermissionKey;
+        var categoryName = category.Name;
 
         foreach (var weapon in category.Weapons)
         {
@@ -222,7 +182,7 @@ public sealed class WeaponOptionsMenu : MenuDefinition
                 LeftIcon = MenuItem.Icon.GUN,
                 Gate = MenuGate.When(() =>
                     CatalogValidity.IsValidWeapon(current.SpawnName)
-                    && ClientWeaponPermissions.CanUseWeapon(current.SpawnName, categoryKey)),
+                    && ClientWeaponPermissions.CanUseWeapon(current.SpawnName, categoryName)),
                 ReadBehaviour = () => CatalogValidity.IsValidWeapon(current.SpawnName) ? null : GateBehaviour.Lock,
                 ReadLockedDescription = () => CatalogValidity.IsValidWeapon(current.SpawnName)
                     ? MenuText.Empty
@@ -231,7 +191,7 @@ public sealed class WeaponOptionsMenu : MenuDefinition
                 // The weapon's own menu is built in the frame it opens, which is too late to ask about its
                 // components, so highlighting the row that opens it is the cue instead.
                 OnHighlighted = _ => RequestComponentStats(hash),
-                OnSelected = _ => OpenWeapon(current, categoryKey, hash),
+                OnSelected = _ => OpenWeapon(current, categoryName, hash),
             });
         }
     }
@@ -259,10 +219,7 @@ public sealed class WeaponOptionsMenu : MenuDefinition
     {
         foreach (var component in WeaponComponentProbe.For(weaponHash))
         {
-            if (WeaponComponentProbe.ResolveNativeHash(weaponHash, component) is uint native)
-            {
-                WeaponStatistics.RequestComponent(native);
-            }
+            WeaponStatistics.RequestComponent(API.Hash(component.SpawnName));
         }
     }
 
@@ -324,7 +281,7 @@ public sealed class WeaponOptionsMenu : MenuDefinition
 
         foreach (var component in WeaponComponentProbe.For(hash))
         {
-            var componentHash = WeaponComponentProbe.ResolveNativeHash(hash, component) ?? 0u;
+            var componentHash = API.Hash(component.SpawnName);
 
             weaponMenu.Add(new ButtonEntry
             {
@@ -337,7 +294,7 @@ public sealed class WeaponOptionsMenu : MenuDefinition
                 WeaponComponentStats = () => WeaponStatistics.ForComponent(componentHash),
                 // Read live rather than set once, so a component another resource fits shows up here without the
                 // player having to leave the menu and come back.
-                ReadLeftIcon = () => WeaponInventory.HasComponent(hash, component)
+                ReadLeftIcon = () => WeaponInventory.HasComponent(hash, componentHash)
                     ? MenuItem.Icon.TICK
                     : MenuItem.Icon.NONE,
                 OnSelected = _ =>
@@ -348,7 +305,7 @@ public sealed class WeaponOptionsMenu : MenuDefinition
                         return;
                     }
 
-                    WeaponInventory.ToggleComponent(hash, component);
+                    WeaponInventory.ToggleComponent(hash, componentHash);
 
                     Resync(force: true);
                 },
@@ -531,7 +488,7 @@ public sealed class WeaponOptionsMenu : MenuDefinition
 
         var fitted = string.Concat(WeaponComponentProbe
             .For(hash)
-            .Select(component => WeaponInventory.HasComponent(hash, component) ? '1' : '0'));
+            .Select(component => WeaponInventory.HasComponent(hash, API.Hash(component.SpawnName)) ? '1' : '0'));
 
         return $"{WeaponInventory.Ammo(hash)}:{WeaponInventory.Tint(hash)}:{fitted}";
     }
