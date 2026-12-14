@@ -14,3 +14,6 @@ Desktop.ini
 .DS_Store
 *.user
 *.suo
+
+# Echo release is tracked on Echo911; keep a local mirror here without committing it on main
+/vMenu·¢ÐÐ°æ-Echo/
