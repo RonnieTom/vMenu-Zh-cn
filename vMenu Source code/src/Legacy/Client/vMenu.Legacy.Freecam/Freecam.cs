@@ -86,7 +86,8 @@ public static class Freecam
 
     private static readonly AcceleratedAxis ZoomAxis = new();
 
-    private static readonly GlobalInstructionalButtons Buttons = new();
+    // Echo911: ox_lib TextUI with `KEY` / interval / newline markup (not GTA scaleform buttons).
+    private static readonly OxInstructionalHints Buttons = new();
 
     private enum Phase
     {

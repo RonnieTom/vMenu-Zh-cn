@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\vMenu.Legacy.Hosting\vMenu.Legacy.Hosting.csproj" />
+    <ProjectReference Include="..\vMenu.Legacy.BrokenNatives\vMenu.Legacy.BrokenNatives.csproj" />
   </ItemGroup>
 
   <ItemGroup>

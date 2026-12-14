@@ -32,6 +32,7 @@ client_script 'client/struct_natives.lua'
 client_script 'client/ox_notify.lua'
 client_script 'client/ox_input.lua'
 client_script 'client/ox_locale.lua'
+client_script 'client/ox_textui.lua'
 
 node_version '22'
 

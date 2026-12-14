@@ -1,8 +1,6 @@
 using CitizenFX.FiveM.Client;
 using CitizenFX.FiveM.Shared;
 
-using MenuAPI;
-
 using vMenu.Enhanced.Data.Permissions;
 using vMenu.Enhanced.Data.PlayerState;
 using vMenu.Enhanced.Data.Ticks;
@@ -104,22 +102,23 @@ public static class NoClip
     }
 
     #region Instructional buttons
-    private static readonly GlobalInstructionalButtons InstructionalButtons = new();
+    // Echo911: ox_lib TextUI with `KEY` / interval / newline markup (not GTA scaleform buttons).
+    private static readonly OxInstructionalHints InstructionalButtons = new();
 
     private static void BuildInstructionalButtons()
     {
         InstructionalButtons.Clear();
 
         InstructionalButtons
-            .Add(() => $"Change Speed ({MoveSpeeds[MovingSpeed].Label}x)", NoClipKeyBindings.SpeedUpControl, NoClipKeyBindings.SpeedDownControl)
-            .Add("Up / Down", NoClipKeyBindings.UpControl, NoClipKeyBindings.DownControl)
-            .Add("Forward / Backward", NoClipKeyBindings.ForwardControl, NoClipKeyBindings.BackwardControl)
-            .Add(() => FollowCamMode ? "Follow Cam: On" : "Follow Cam: Off", NoClipKeyBindings.FollowCamControl);
+            .Add(() => $"调整速度 ({MoveSpeeds[MovingSpeed].Label}x)", NoClipKeyBindings.SpeedUpControl, NoClipKeyBindings.SpeedDownControl)
+            .Add("上升 / 下降", NoClipKeyBindings.UpControl, NoClipKeyBindings.DownControl)
+            .Add("前进 / 后退", NoClipKeyBindings.ForwardControl, NoClipKeyBindings.BackwardControl)
+            .Add(() => FollowCamMode ? "跟随镜头：开" : "跟随镜头：关", NoClipKeyBindings.FollowCamControl);
 
         // Only shown when the entity is not following the camera.
         if (!FollowCamMode)
         {
-            InstructionalButtons.Add("Turn Left / Right", NoClipKeyBindings.TurnLeftControl, NoClipKeyBindings.TurnRightControl);
+            InstructionalButtons.Add("左转 / 右转", NoClipKeyBindings.TurnLeftControl, NoClipKeyBindings.TurnRightControl);
         }
     }
     #endregion
