@@ -15,5 +15,5 @@ Desktop.ini
 *.user
 *.suo
 
-# Echo release is tracked on Echo911; keep a local mirror here without committing it on main
-/vMenu·¢ĞĞ°æ-Echo/
+# Echo release is tracked on Echo911; local mirror on main worktree only
+vMenuå‘è¡Œç‰ˆ-Echo/
